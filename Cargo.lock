@@ -134,7 +134,7 @@ checksum = "6c7a9e344b352bef7873e51ff425c2f90d5aa2a252db2b84289c93ff30beb3d7"
 [[package]]
 name = "antlr-rust"
 version = "0.2.2"
-source = "git+https://github.com/nmeylan/antlr4rust?rev=7d91d3e#7d91d3ec3e2ffa8ddcdda4f2766e4eb03eab8f74"
+source = "git+https://github.com/nmeylan/antlr4rust?rev=42d78dd#42d78dd943154d80bcf12e75f224d06c9166eba9"
 dependencies = [
  "better_any",
  "bit-set",
@@ -2439,7 +2439,7 @@ dependencies = [
 [[package]]
 name = "rathena_script_lang_interpreter"
 version = "0.1.0"
-source = "git+https://github.com/nmeylan/rathena-script-lang-interpreter?rev=c856050#c8560507d9fa954318658a252f103b2693a101eb"
+source = "git+https://github.com/nmeylan/rathena-script-lang-interpreter?rev=554834f#554834fa580726778b59145b62e65e7e6eb62e7e"
 dependencies = [
  "antlr-rust",
  "bitcode",

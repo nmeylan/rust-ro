@@ -28,10 +28,10 @@ jobs:
           ~/.cargo/git/db/
           target/
         key: ${{ runner.os }}-cargo-${{ hashFiles('**/Cargo.lock') }}
-    - name: Install latest nightly
+    - name: Install Rust 1.100.1
       uses: actions-rs/toolchain@v1
       with:
-          toolchain: nightly-2025-09-25
+          toolchain: 1.100.1
           override: true
     - name: Build
       run: cargo build --release --verbose

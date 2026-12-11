@@ -66,7 +66,7 @@ To understand what is going on at this project, check the [architectures notes](
 Here's a list of **pre-requisites** to run rust-ro:
 
 * Docker OR PostgreSQL 12+ directly on your machine 
-* Rust - nighly build
+* Rust 1.100.1 (stable)
 
 ### 5.1 Config
 
