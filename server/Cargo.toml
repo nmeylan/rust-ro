@@ -60,3 +60,6 @@ debug_movement = []
 debug_mob_movement = []
 integration_tests = ["testcontainers", "testcontainers-modules"]
 unit_tests = []
+
+[dev-dependencies]
+criterion = "0.8.2"

@@ -48,6 +48,7 @@ mod tests {
     use std::mem;
     use std::path::Path;
 
+    use criterion::Criterion;
     use models::enums::bonus::BonusType;
     use models::enums::class::JobName;
     use models::enums::element::Element;
@@ -703,10 +704,9 @@ mod tests {
         // venatu Card
     }
 
-    // #[test]
-    #[bench]
-    // fn fullstuff_bench() {
-    fn fullstuff_bench(bencher: &mut test::Bencher) {
+    #[test]
+    #[ignore = "benchmark: cargo test --release --features unit_tests -- --ignored fullstuff_bench --nocapture"]
+    fn fullstuff_bench() {
         let id = "ve5tmv";
         let context = before_each();
         let fixture_file = "src/tests/common/fixtures/data/fullstuff.json";
@@ -732,8 +732,8 @@ mod tests {
         character_status.luk = scenarii.base_luk();
         character_status.base_level = scenarii.base_level();
 
-        bencher.iter(|| {
-            context.status_service.to_snapshot(&character_status);
+        Criterion::default().bench_function("fullstuff_to_snapshot", |b| {
+            b.iter(|| context.status_service.to_snapshot(&character_status));
         });
     }
 
