@@ -752,7 +752,7 @@ impl SkillBase for AidPotion {
        1
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         true
@@ -1129,7 +1129,7 @@ impl SkillBase for AlchemicalWeapon {
        30
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1229,7 +1229,7 @@ impl SkillBase for SynthesizedShield {
        25
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1329,7 +1329,7 @@ impl SkillBase for SyntheticArmor {
        25
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1429,7 +1429,7 @@ impl SkillBase for BiochemicalHelm {
        25
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1903,7 +1903,7 @@ impl SkillBase for AidBerserkPotion {
        10
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false

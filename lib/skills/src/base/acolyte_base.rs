@@ -755,7 +755,7 @@ impl SkillBase for Heal {
         0
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         true
@@ -915,7 +915,7 @@ impl SkillBase for IncreaseAgi {
         0
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1260,7 +1260,7 @@ impl SkillBase for DecreaseAgi {
     }
     #[inline(always)]
     fn _client_type(&self) -> usize {
-        16
+        1
     }
 }
 impl SupportiveSkillBase for DecreaseAgi {
@@ -1757,7 +1757,7 @@ impl SkillBase for Blessing {
         0
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1942,7 +1942,7 @@ impl SkillBase for Cure {
        15
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false

@@ -4424,7 +4424,7 @@
       "maxLevel": 10,
       "name": "AL_HEAL",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Offensive",
       "copyflags": {
         "plagiarism": true,
@@ -4536,7 +4536,7 @@
       "maxLevel": 10,
       "name": "AL_INCAGI",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -5490,7 +5490,7 @@
       "maxLevel": 10,
       "name": "AL_BLESSING",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -5812,7 +5812,7 @@
       "maxLevel": 1,
       "name": "AL_CURE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {},
       "requires": {
@@ -7467,7 +7467,7 @@
       "maxLevel": 1,
       "name": "TF_DETOXIFY",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {},
       "requires": {
@@ -7484,7 +7484,7 @@
       "maxLevel": 4,
       "name": "ALL_RESURRECTION",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Interactive",
       "afterCastActDelayPerLevel": [
         {
@@ -8793,7 +8793,7 @@
       "maxLevel": 5,
       "name": "PR_IMPOSITIO",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {},
       "requires": {
@@ -8874,7 +8874,7 @@
       "maxLevel": 3,
       "name": "PR_SUFFRAGIUM",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -8933,7 +8933,7 @@
       "maxLevel": 5,
       "name": "PR_ASPERSIO",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -9311,7 +9311,7 @@
       "maxLevel": 4,
       "name": "PR_SLOWPOISON",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -9365,7 +9365,7 @@
       "maxLevel": 1,
       "name": "PR_STRECOVERY",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {},
       "requires": {
@@ -9384,7 +9384,7 @@
       "maxLevel": 10,
       "name": "PR_KYRIE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {
         "noDamage": true,
@@ -13761,7 +13761,7 @@
       "maxLevel": 1,
       "name": "BS_REPAIRWEAPON",
       "range": 2,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Interactive",
       "damageflags": {},
       "flags": {
@@ -17168,7 +17168,7 @@
       "maxLevel": 10,
       "name": "AS_ENCHANTPOISON",
       "range": 1,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -21622,7 +21622,7 @@
       "maxLevel": 5,
       "name": "AM_POTIONPITCHER",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "damageflags": {
         "noDamage": true,
         "isMagical": true
@@ -21944,7 +21944,7 @@
       "maxLevel": 5,
       "name": "AM_CP_WEAPON",
       "range": 1,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -21990,7 +21990,7 @@
       "maxLevel": 5,
       "name": "AM_CP_SHIELD",
       "range": 1,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -22036,7 +22036,7 @@
       "maxLevel": 5,
       "name": "AM_CP_ARMOR",
       "range": 1,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -22082,7 +22082,7 @@
       "maxLevel": 5,
       "name": "AM_CP_HELM",
       "range": 1,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -23366,7 +23366,7 @@
       "id": 255,
       "maxLevel": 5,
       "name": "CR_DEVOTION",
-      "targetType": "Target",
+      "targetType": "Friend",
       "duration2PerLevel": [
         {
           "level": 1,
@@ -23455,7 +23455,7 @@
       "maxLevel": 5,
       "name": "CR_PROVIDENCE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "damageflags": {},
       "flags": {
         "noTargetSelf": true
@@ -24122,7 +24122,7 @@
       "maxLevel": 1,
       "name": "MO_ABSORBSPIRITS",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Interactive",
       "damageflags": {},
       "requires": {
@@ -25808,7 +25808,7 @@
       "maxLevel": 5,
       "name": "SA_FLAMELAUNCHER",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -25901,7 +25901,7 @@
       "maxLevel": 5,
       "name": "SA_FROSTWEAPON",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -25994,7 +25994,7 @@
       "maxLevel": 5,
       "name": "SA_LIGHTNINGLOADER",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -26087,7 +26087,7 @@
       "maxLevel": 5,
       "name": "SA_SEISMICWEAPON",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -31547,7 +31547,7 @@
       "name": "HP_ASSUMPTIO",
       "range": 9,
       "splashArea": 1,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "afterCastActDelayPerLevel": [
         {
@@ -35376,7 +35376,7 @@
       "maxLevel": 1,
       "name": "CG_MARIONETTE",
       "range": 7,
-      "targetType": "Target",
+      "targetType": "Friend",
       "damageflags": {
         "noDamage": true
       },
@@ -39094,7 +39094,7 @@
       "maxLevel": 5,
       "name": "SL_ALCHEMIST",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39159,7 +39159,7 @@
       "maxLevel": 1,
       "name": "AM_BERSERKPITCHER",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "damageflags": {
         "noDamage": true
       },
@@ -39191,7 +39191,7 @@
       "maxLevel": 5,
       "name": "SL_MONK",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39257,7 +39257,7 @@
       "maxLevel": 5,
       "name": "SL_STAR",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39323,7 +39323,7 @@
       "maxLevel": 5,
       "name": "SL_SAGE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39389,7 +39389,7 @@
       "maxLevel": 5,
       "name": "SL_CRUSADER",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39455,7 +39455,7 @@
       "maxLevel": 5,
       "name": "SL_SUPERNOVICE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39521,7 +39521,7 @@
       "maxLevel": 5,
       "name": "SL_KNIGHT",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39587,7 +39587,7 @@
       "maxLevel": 5,
       "name": "SL_WIZARD",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39653,7 +39653,7 @@
       "maxLevel": 5,
       "name": "SL_PRIEST",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39719,7 +39719,7 @@
       "maxLevel": 5,
       "name": "SL_BARDDANCER",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39785,7 +39785,7 @@
       "maxLevel": 5,
       "name": "SL_ROGUE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39851,7 +39851,7 @@
       "maxLevel": 5,
       "name": "SL_ASSASIN",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -39917,7 +39917,7 @@
       "maxLevel": 5,
       "name": "SL_BLACKSMITH",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -40047,7 +40047,7 @@
       "maxLevel": 5,
       "name": "SL_HUNTER",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -40113,7 +40113,7 @@
       "maxLevel": 5,
       "name": "SL_SOULLINKER",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -40179,7 +40179,7 @@
       "maxLevel": 7,
       "name": "SL_KAIZEL",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "castTimePerLevel": [
         {
@@ -40292,7 +40292,7 @@
       "maxLevel": 7,
       "name": "SL_KAAHI",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {
         "noDamage": true
@@ -40374,7 +40374,7 @@
       "maxLevel": 3,
       "name": "SL_KAUPE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {
         "noDamage": true
@@ -40437,7 +40437,7 @@
       "maxLevel": 7,
       "name": "SL_KAITE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "castTimePerLevel": [
         {
@@ -41737,7 +41737,7 @@
       "maxLevel": 5,
       "name": "CR_FULLPROTECTION",
       "range": 1,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -43031,7 +43031,7 @@
       "maxLevel": 5,
       "name": "SL_HIGH",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -50389,7 +50389,7 @@
       "maxLevel": 10,
       "name": "GM_SANDMAN",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "damageflags": {
         "noDamage": true
       },
@@ -51423,7 +51423,7 @@
       "maxLevel": 1,
       "name": "MO_KITRANSLATION",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "copyflags": {
         "plagiarism": true,
@@ -52472,7 +52472,7 @@
       "maxLevel": 5,
       "name": "MH_PAIN_KILLER",
       "range": 1,
-      "targetType": "Target",
+      "targetType": "Friend",
       "castTimePerLevel": [
         {
           "level": 1,
@@ -52911,7 +52911,7 @@
       "id": 8026,
       "maxLevel": 5,
       "name": "MH_SILENT_BREEZE",
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "castTimePerLevel": [
         {
@@ -55132,7 +55132,7 @@
       "id": 8221,
       "maxLevel": 5,
       "name": "ML_DEVOTION",
-      "targetType": "Target",
+      "targetType": "Friend",
       "duration2PerLevel": [
         {
           "level": 1,
@@ -55390,7 +55390,7 @@
       "maxLevel": 1,
       "name": "MER_REGAIN",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {
         "noDamage": true
@@ -55411,7 +55411,7 @@
       "maxLevel": 1,
       "name": "MER_TENDER",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {
         "noDamage": true
@@ -55432,7 +55432,7 @@
       "maxLevel": 1,
       "name": "MER_BENEDICTION",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {
         "noDamage": true
@@ -55453,7 +55453,7 @@
       "maxLevel": 1,
       "name": "MER_RECUPERATE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {
         "noDamage": true
@@ -55474,7 +55474,7 @@
       "maxLevel": 1,
       "name": "MER_MENTALCURE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {
         "noDamage": true
@@ -55495,7 +55495,7 @@
       "maxLevel": 1,
       "name": "MER_COMPRESS",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "damageflags": {
         "noDamage": true
@@ -55838,7 +55838,7 @@
       "maxLevel": 10,
       "name": "MER_KYRIE",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "casttimeflags": {
         "ignoreDex": true,
@@ -55902,7 +55902,7 @@
       "maxLevel": 10,
       "name": "MER_BLESSING",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {
@@ -56008,7 +56008,7 @@
       "maxLevel": 10,
       "name": "MER_INCAGI",
       "range": 9,
-      "targetType": "Target",
+      "targetType": "Friend",
       "type": "Support",
       "duration1PerLevel": [
         {

@@ -1379,7 +1379,7 @@ impl SkillBase for Sacrifice {
        25
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1471,7 +1471,7 @@ impl SkillBase for ResistantSouls {
        30
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false

@@ -262,7 +262,7 @@ impl SkillBase for FullProtection {
        40
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false

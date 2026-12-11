@@ -1536,7 +1536,7 @@ impl SkillBase for WeaponRepair {
        30
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false

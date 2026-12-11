@@ -755,7 +755,7 @@ impl SkillBase for EndowBlaze {
        40
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -882,7 +882,7 @@ impl SkillBase for EndowTsunami {
        40
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1009,7 +1009,7 @@ impl SkillBase for EndowTornado {
        40
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1136,7 +1136,7 @@ impl SkillBase for EndowQuake {
        40
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -2090,7 +2090,7 @@ impl SkillBase for Dispell {
     }
     #[inline(always)]
     fn _client_type(&self) -> usize {
-        16
+        1
     }
 }
 impl SupportiveSkillBase for Dispell {

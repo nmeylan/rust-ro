@@ -226,7 +226,7 @@ impl SkillBase for ImpositioManus {
         0
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -360,7 +360,7 @@ impl SkillBase for Suffragium {
        8
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -486,7 +486,7 @@ impl SkillBase for Aspersio {
         0
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -881,7 +881,7 @@ impl SkillBase for SlowPoison {
         0
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -981,7 +981,7 @@ impl SkillBase for StatusRecovery {
        5
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1103,7 +1103,7 @@ impl SkillBase for KyrieEleison {
         0
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         true
@@ -1830,7 +1830,7 @@ impl SkillBase for LexAeterna {
     }
     #[inline(always)]
     fn _client_type(&self) -> usize {
-        16
+        1
     }
 }
 impl SupportiveSkillBase for LexAeterna {

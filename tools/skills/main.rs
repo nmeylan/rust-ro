@@ -836,15 +836,9 @@ fn generate_skip_validation_item(job_skills_file: &mut File, skill_config: &Skil
 fn generate_client_type(job_skills_file: &mut File, skill_config: &SkillConfig) {
     job_skills_file.write_all(b"    #[inline(always)]\n").unwrap();
     job_skills_file.write_all(b"    fn _client_type(&self) -> usize {\n").unwrap();
-    if matches!(skill_config.target_type(), SkillTargetType::Target) {
-        job_skills_file
-            .write_all(format!("        {}\n", SkillTargetType::Friend.value()).as_bytes())
-            .unwrap();
-    } else {
-        job_skills_file
-            .write_all(format!("        {}\n", skill_config.target_type().value()).as_bytes())
-            .unwrap();
-    }
+    job_skills_file
+        .write_all(format!("        {}\n", skill_config.target_type().value()).as_bytes())
+        .unwrap();
     job_skills_file.write_all(b"    }\n").unwrap();
 }
 

@@ -968,7 +968,7 @@ impl SkillBase for EnchantPoison {
        20
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false
@@ -1840,7 +1840,7 @@ impl SkillBase for ThrowVenomKnife {
     }
     #[inline(always)]
     fn _client_type(&self) -> usize {
-        16
+        1
     }
 }
 impl SupportiveSkillBase for ThrowVenomKnife {

@@ -707,7 +707,7 @@ impl SkillBase for Detoxify {
        10
     }
     fn _target_type(&self) -> SkillTargetType {
-        SkillTargetType::Target
+        SkillTargetType::Friend
     }
     fn _is_magic(&self) -> bool {
         false

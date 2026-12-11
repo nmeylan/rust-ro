@@ -1457,7 +1457,7 @@ impl SkillBase for WinkofCharm {
     }
     #[inline(always)]
     fn _client_type(&self) -> usize {
-        16
+        1
     }
 }
 impl SupportiveSkillBase for WinkofCharm {
