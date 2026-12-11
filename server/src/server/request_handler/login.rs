@@ -85,8 +85,8 @@ pub async fn authenticate(server: &Server, packet: &PacketCaLogin) -> Box<dyn Pa
             ac_accept_login
                 .set_packet_length((PacketAcAcceptLogin::base_len(server.packetver()) + ServerAddr::base_len(server.packetver())) as i16);
             ac_accept_login.set_aid(account_id);
-            ac_accept_login.set_auth_code(rng.gen::<i32>());
-            ac_accept_login.set_user_level(rng.gen::<u32>());
+            ac_accept_login.set_auth_code(rng.r#gen::<i32>());
+            ac_accept_login.set_user_level(rng.r#gen::<u32>());
             ac_accept_login.set_sex(1);
             let mut server_addr = ServerAddr::new(GlobalConfigService::instance().packetver());
             server_addr.set_ip(16777343); // 7F 00 00 01 -> to little endian -> 01 00 00 7F
@@ -102,8 +102,8 @@ pub async fn authenticate(server: &Server, packet: &PacketCaLogin) -> Box<dyn Pa
             ac_accept_login2
                 .set_packet_length((PacketAcAcceptLogin2::base_len(server.packetver()) + ServerAddr2::base_len(server.packetver())) as i16);
             ac_accept_login2.set_aid(account_id);
-            ac_accept_login2.set_auth_code(rng.gen::<i32>());
-            ac_accept_login2.set_user_level(rng.gen::<u32>());
+            ac_accept_login2.set_auth_code(rng.r#gen::<i32>());
+            ac_accept_login2.set_user_level(rng.r#gen::<u32>());
             ac_accept_login2.set_sex(1);
             let mut server_addr = ServerAddr2::new(GlobalConfigService::instance().packetver());
             server_addr.set_ip(16777343); // 7F 00 00 01 -> to little endian -> 01 00 00 7F

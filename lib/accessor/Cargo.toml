@@ -1,7 +1,8 @@
 [package]
 name = "accessor"
 version = "0.1.0"
-edition = "2021"
+edition.workspace = true
+rust-version.workspace = true
 
 [dependencies]
 quote = "1.0"

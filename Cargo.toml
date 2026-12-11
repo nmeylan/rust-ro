@@ -4,6 +4,11 @@ members = [
     "server",
     "tools"
 ]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.100.1"
+
 [patch.crates-io]
 
 testcontainers = {git = "https://github.com/nmeylan/testcontainers-rs", rev = "9c2e0812c47160950f2cc85b0b612e3e5aed7ab0"}
