@@ -1,5 +1,5 @@
 use std::mem;
-use std::sync::Once;
+use std::sync::OnceLock;
 use std::sync::mpsc::SyncSender;
 
 use models::enums::action::ActionType;
@@ -21,8 +21,7 @@ use crate::server::service::global_config_service::GlobalConfigService;
 use crate::server::service::status_service::StatusService;
 use crate::server::state::character::Character;
 
-static mut SERVICE_INSTANCE: Option<BattleService> = None;
-static SERVICE_INSTANCE_INIT: Once = Once::new();
+static SERVICE_INSTANCE: OnceLock<BattleService> = OnceLock::new();
 
 pub struct BattleService {
     client_notification_sender: SyncSender<Notification>,
@@ -57,14 +56,12 @@ impl BattleService {
         status_service: &'static StatusService,
         configuration_service: &'static GlobalConfigService,
     ) {
-        SERVICE_INSTANCE_INIT.call_once(|| unsafe {
-            SERVICE_INSTANCE = Some(BattleService::new(
-                client_notification_sender,
-                status_service,
-                configuration_service,
-                BattleResultMode::Normal,
-            ));
-        });
+        let _ = SERVICE_INSTANCE.set(BattleService::new(
+            client_notification_sender,
+            status_service,
+            configuration_service,
+            BattleResultMode::Normal,
+        ));
     }
 
     pub fn calculate_damage(

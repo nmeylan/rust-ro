@@ -1,4 +1,4 @@
-use std::sync::{Arc, Once};
+use std::sync::{Arc, OnceLock};
 
 use base64::Engine;
 use base64::engine::general_purpose;
@@ -15,8 +15,7 @@ use crate::repository::model::item_model::ItemModel;
 use crate::server::script::item_script_handler::DynamicItemScriptHandler;
 use crate::server::service::global_config_service::GlobalConfigService;
 
-static mut SERVICE_INSTANCE: Option<StatusService> = None;
-static SERVICE_INSTANCE_INIT: Once = Once::new();
+static SERVICE_INSTANCE: OnceLock<StatusService> = OnceLock::new();
 
 #[allow(dead_code)]
 pub struct StatusService {
@@ -33,13 +32,11 @@ impl StatusService {
     }
 
     pub fn instance() -> &'static StatusService {
-        unsafe { SERVICE_INSTANCE.as_ref().unwrap() }
+        SERVICE_INSTANCE.get().unwrap()
     }
 
     pub fn init(configuration_service: &'static GlobalConfigService, item_script_vm: Arc<Vm>) {
-        SERVICE_INSTANCE_INIT.call_once(|| unsafe {
-            SERVICE_INSTANCE = Some(StatusService::new(configuration_service, item_script_vm));
-        });
+        let _ = SERVICE_INSTANCE.set(StatusService::new(configuration_service, item_script_vm));
     }
 
     #[inline(always)]

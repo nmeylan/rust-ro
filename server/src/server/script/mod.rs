@@ -1,6 +1,6 @@
 use std::mem;
 use std::sync::mpsc::SyncSender;
-use std::sync::{Arc, Once, RwLock};
+use std::sync::{Arc, OnceLock, RwLock};
 
 use models::enums::class::JobName;
 use models::enums::look::LookType;
@@ -135,8 +135,7 @@ impl PlayerInteractionScriptHandler {
     }
 }
 
-static mut SERVICE_INSTANCE: Option<PlayerScriptHandler> = None;
-static SERVICE_INSTANCE_INIT: Once = Once::new();
+static SERVICE_INSTANCE: OnceLock<PlayerScriptHandler> = OnceLock::new();
 
 pub struct PlayerScriptHandler {
     pub server: Arc<Server>,
@@ -145,15 +144,13 @@ pub struct PlayerScriptHandler {
 
 impl PlayerScriptHandler {
     pub fn instance() -> &'static PlayerScriptHandler {
-        unsafe { SERVICE_INSTANCE.as_ref().unwrap() }
+        SERVICE_INSTANCE.get().unwrap()
     }
 
     pub fn init(configuration_service: &'static GlobalConfigService, server: Arc<Server>) {
-        SERVICE_INSTANCE_INIT.call_once(|| unsafe {
-            SERVICE_INSTANCE = Some(crate::server::script::PlayerScriptHandler {
-                server,
-                configuration_service,
-            });
+        let _ = SERVICE_INSTANCE.set(crate::server::script::PlayerScriptHandler {
+            server,
+            configuration_service,
         });
     }
 }
