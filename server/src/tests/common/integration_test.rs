@@ -25,7 +25,7 @@ use crate::server::model::map_instance::MapInstanceKey;
 use crate::server::model::map_item::MapItems;
 use crate::server::model::status::StatusFromDb;
 use crate::server::script::ScriptGlobalVariableStore;
-use crate::server::state::character::Character;
+use crate::server::state::character::{Character, CharacterAction, CharacterTiming};
 use crate::tests::common;
 use crate::tests::common::{CONFIGS, create_mpsc};
 
@@ -159,14 +159,19 @@ pub async fn character_join_game() -> u32 {
         movements: vec![],
         attack: None,
         skill_in_use: None,
+        pending_skill: None,
         inventory: vec![],
         map_view: HashSet::new(),
         script_variable_store: Mutex::new(ScriptGlobalVariableStore::default()),
         account_id: char_model.account_id as u32,
         map_instance_key: MapInstanceKey::new("prt_fild09".to_string(), 0),
         last_moved_at: 0,
+        last_regen_hp_at: 0,
+        last_regen_sp_at: 0,
         hotkeys: vec![],
         sex: 1,
+        timing: CharacterTiming::new(),
+        action: CharacterAction::Idle,
     };
     server.state_mut().insert_character(character);
     let character = server.state().get_character_unsafe(char_id);
