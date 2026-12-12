@@ -21,10 +21,10 @@ impl PlayerInteractionScriptHandler {
                 .iter()
                 .map(|text| text.string_value().unwrap().clone())
                 .collect::<Vec<String>>()
-                .join("\n");
+                .join("\n")
+                .null_terminated();
             packet_dialog.naid = execution_thread.get_constant(VM_THREAD_CONSTANT_INDEX_NPC_ID);
-            packet_dialog.packet_length =
-                (PacketZcSayDialog::base_len(self.server.packetver()) as i16 + packet_dialog.msg.len() as i16) + 1_i16;
+            packet_dialog.packet_length = PacketZcSayDialog::base_len(self.server.packetver()) as i16 + packet_dialog.msg.len() as i16;
             packet_dialog.fill_raw();
             self.send_packet_to_char(
                 execution_thread.get_constant(VM_THREAD_CONSTANT_INDEX_CHAR_ID),
@@ -97,10 +97,11 @@ impl PlayerInteractionScriptHandler {
                 65280
             };
             let mut packet_zc_npc_chat = PacketZcNpcChat::new(GlobalConfigService::instance().packetver());
-            packet_zc_npc_chat.set_msg(message.to_string());
+            packet_zc_npc_chat.set_msg(message.null_terminated());
             packet_zc_npc_chat.set_color(color_rgb);
             packet_zc_npc_chat.set_account_id(execution_thread.get_constant(VM_THREAD_CONSTANT_INDEX_CHAR_ID));
-            packet_zc_npc_chat.set_packet_length((PacketZcNpcChat::base_len(self.server.packetver()) + message.len() + 1) as i16);
+            packet_zc_npc_chat
+                .set_packet_length((PacketZcNpcChat::base_len(self.server.packetver()) + packet_zc_npc_chat.msg.len()) as i16);
             packet_zc_npc_chat.fill_raw();
             packet_zc_npc_chat.pretty_debug();
             self.send_packet_to_char(
@@ -290,9 +291,10 @@ impl PlayerInteractionScriptHandler {
             let _char_name = params[0].string_value().unwrap();
             let message = params[1].string_value().unwrap();
             let mut packet_zc_notify_playerchat = PacketZcNotifyPlayerchat::new(GlobalConfigService::instance().packetver());
-            packet_zc_notify_playerchat.set_msg(message.to_string());
-            packet_zc_notify_playerchat
-                .set_packet_length((PacketZcNotifyPlayerchat::base_len(self.server.packetver()) + message.len() + 1) as i16);
+            packet_zc_notify_playerchat.set_msg(message.null_terminated());
+            packet_zc_notify_playerchat.set_packet_length(
+                (PacketZcNotifyPlayerchat::base_len(self.server.packetver()) + packet_zc_notify_playerchat.msg.len()) as i16,
+            );
             packet_zc_notify_playerchat.fill_raw();
             self.send_packet_to_char(
                 execution_thread.get_constant(VM_THREAD_CONSTANT_INDEX_CHAR_ID),
@@ -320,9 +322,9 @@ impl PlayerInteractionScriptHandler {
             .join(":");
         let mut packet_zc_menu_list = PacketZcMenuList::new(GlobalConfigService::instance().packetver());
         packet_zc_menu_list.naid = execution_thread.get_constant(VM_THREAD_CONSTANT_INDEX_NPC_ID);
-        packet_zc_menu_list.msg = menu_str;
+        packet_zc_menu_list.msg = menu_str.null_terminated();
         packet_zc_menu_list.packet_length =
-            (PacketZcMenuList::base_len(self.server.packetver()) as i16 + packet_zc_menu_list.msg.len() as i16) + 1_i16;
+            PacketZcMenuList::base_len(self.server.packetver()) as i16 + packet_zc_menu_list.msg.len() as i16;
         packet_zc_menu_list.fill_raw();
         self.send_packet_to_char(
             execution_thread.get_constant(VM_THREAD_CONSTANT_INDEX_CHAR_ID),

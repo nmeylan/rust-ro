@@ -1,6 +1,7 @@
 pub trait StringUtil {
     fn fill_char_array(&self, char_array: &mut [char]);
     fn camel_to_space(&self) -> String;
+    fn null_terminated(&self) -> String;
 }
 
 impl StringUtil for String {
@@ -23,6 +24,10 @@ impl StringUtil for String {
         }
         result
     }
+
+    fn null_terminated(&self) -> String {
+        format!("{self}\0")
+    }
 }
 impl StringUtil for &str {
     fn fill_char_array(&self, char_array: &mut [char]) {
@@ -43,5 +48,9 @@ impl StringUtil for &str {
             result.push(c);
         }
         result
+    }
+
+    fn null_terminated(&self) -> String {
+        format!("{self}\0")
     }
 }
