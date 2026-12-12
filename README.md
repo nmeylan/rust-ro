@@ -18,14 +18,14 @@ Architecture and technical decision are documented [here](/doc/adr)
 
 The project started on August 2021 with the ambition to being able to connect on the server and navigate across maps to see monsters.
 
-Today February 2023 a lot of features have been added, at the end of readme. My ultimate goal would be to have a fully playable implementation for **PRE-RE**, supporting packet version **20120307**.
+Today February 2023 a lot of features have been added, at the end of readme. My ultimate goal would be to have a fully playable implementation for **PRE-RE**, supporting packet versions **20111102** (default) and **20120307**.
 
 I am working on this project for **fun** and also to provide a more accessible way than existing implementation to understand how Ragnarok game works for educational purpose. Each feature is covered with tests to provide internal documentation.
 
 ## 2. About Packet Version
 The packets [parser, builder and serializer](https://github.com/nmeylan/rust-ro/tree/master/lib/packets/src) are all taking packet version as parameter. The [packet db](https://github.com/nmeylan/rust-ro/blob/master/tools/packets/packets_db) also support condition around packet [attributes](https://github.com/nmeylan/rust-ro/blob/master/tools/packets/packets_db#L112) and [packet id](https://github.com/nmeylan/rust-ro/blob/master/tools/packets/packets_db#L423)
 
-Although I mentioned above wanting to fully support packet version **20120307**, this implementation can support any packet version, it is just I am testing exclusively with my own [open source client](https://github.com/nmeylan/nostalro-client) using this packet version and thus i am implementing only packet in this version.
+Although I mentioned above wanting to fully support packet versions **20111102** and **20120307**, this implementation can support any packet version. I am testing with my own [open source client](https://github.com/nmeylan/nostalro-client) and thus i am implementing only packets in these versions. Set `server.packetver` in `config.json` to select the version.
 
 ## 3. Currently Working
 Below issues are under active development
@@ -162,9 +162,9 @@ So far, we have a few executables being compiled together with the project:
 #### 5.5 Running the Game
 ![Desktop Screenshot with Development Environment using RoBrowserLegacy](.github/images/robrowser-dev.png)
 
-The goal of the project is to run all packages from **packetver 20120307**, we decided to use [roBrowserLegacy](https://github.com/MrAntares/roBrowserLegacy). 
+The goal of the project is to run all packages from **packetver 20111102** and **20120307**, we decided to use [roBrowserLegacy](https://github.com/MrAntares/roBrowserLegacy). 
 
-If you have interest to contribute in a client with packetver 20120307, open a new issue and let's make it happen!
+If you have interest to contribute in a client with packetver 20111102 or 20120307, open a new issue and let's make it happen!
 
 #### 5.6 Running the Stat calculator/test case editor
 The stat calculator is a highly _customized*_  fork of from https://web.archive.org/web/20090319055622/http://rode.doddlercon.com/db/calc/index.php
