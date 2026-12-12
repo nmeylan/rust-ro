@@ -7,7 +7,7 @@
     "log_level_module_override": [],
     "log_level": "info",
     "trace_packet": false,
-    "packetver": 20120229,
+    "packetver": 20111102,
     "port": 6901
   },
   "database": {
