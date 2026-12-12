@@ -2,7 +2,7 @@ use std::fmt::{Display, Formatter};
 use std::net::SocketAddr;
 use std::panic;
 
-use packets::packets::Packet;
+use packets::packets::{Packet, PacketCzRequestTime, PacketCzRequestTime2};
 use packets::packets_parser::parse;
 
 use crate::server::service::global_config_service::GlobalConfigService;
@@ -100,9 +100,9 @@ pub fn debug_packets(
 }
 
 pub fn print_packet(name: &Option<String>, outgoing: Option<&SocketAddr>, direction: PacketDirection, packet: &Box<dyn Packet>) {
-    if packet.id(GlobalConfigService::instance().packetver()) != "0x6003"
+    if packet.id(GlobalConfigService::instance().packetver()) != PacketCzRequestTime2::packet_id(GlobalConfigService::instance().packetver())
         && packet.id(GlobalConfigService::instance().packetver()) != "0x7f00"
-        && packet.id(GlobalConfigService::instance().packetver()) != "0x0887"
+        && packet.id(GlobalConfigService::instance().packetver()) != PacketCzRequestTime::packet_id(GlobalConfigService::instance().packetver())
         && packet.id(GlobalConfigService::instance().packetver()) != "0x7e00"
     {
         // PACKET_CZ_REQUEST_TIME2
