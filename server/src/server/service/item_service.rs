@@ -10,6 +10,7 @@ use packets::packets::{Packet, PacketZcUseItemAck2};
 use rathena_script_lang_interpreter::lang::chunk::{Chunk, ClassFile};
 use rathena_script_lang_interpreter::lang::chunk::OpCode::{CallNative, LoadConstant, LoadGlobal, LoadValue};
 use rathena_script_lang_interpreter::lang::compiler::{Compiler, DebugFlag};
+use rathena_script_lang_interpreter::lang::thread::ThreadConstant;
 use rathena_script_lang_interpreter::lang::vm::Vm;
 use tokio::runtime::Runtime;
 use tokio::sync::mpsc;
@@ -100,7 +101,11 @@ impl ItemService {
                         self.item_script_vm.clone(),
                         script,
                         Box::new(PlayerScriptHandler::instance()),
-                        vec![0, character.char_id, character.account_id],
+                        vec![
+                            ThreadConstant::Number(0),
+                            ThreadConstant::Number(character.char_id),
+                            ThreadConstant::Number(character.account_id),
+                        ],
                     );
                     let mut packet_zc_use_item_ack = PacketZcUseItemAck2::new(self.configuration_service.packetver());
                     packet_zc_use_item_ack.set_aid(character_user_item.char_id);
@@ -285,12 +290,11 @@ mod tests {
     use models::status::Status;
     use models::status_bonus::BonusCondition;
     use rathena_script_lang_interpreter::lang::compiler::Compiler;
-    use rathena_script_lang_interpreter::lang::vm::Vm;
 
     use crate::repository::model::item_model::ItemModels;
-    use crate::server::script::item_script_handler::DynamicItemScriptHandler;
     use crate::server::service::global_config_service::GlobalConfigService;
     use crate::server::service::item_service::{ItemService, MAX_REFINE};
+    use crate::server::service::status_service::StatusService;
     use crate::tests::common;
 
     #[test]
@@ -298,6 +302,7 @@ mod tests {
         // Given
         common::before_all();
         let vm = common::test_script_vm();
+        let status_service = StatusService::new(GlobalConfigService::instance(), vm.clone());
         let status = Status::default();
         let items = serde_json::from_str::<ItemModels>(&fs::read_to_string("../config/items.json").unwrap())
             .unwrap()
@@ -322,6 +327,8 @@ mod tests {
                 count_refine_items += 1;
             }
             // Then
+            let mut dynamic_item = item.clone();
+            dynamic_item.item_bonuses_are_dynamic = true;
             for refine in 0..=MAX_REFINE {
                 let equipped_item = WearGear {
                     item_id: item.id,
@@ -332,12 +339,12 @@ mod tests {
                     def: 0,
                     inventory_index: 0,
                 };
-                let script_handler = DynamicItemScriptHandler::new(GlobalConfigService::instance(), &status, item.id as u32, &equipped_item);
-                Vm::repl(vm.clone(), &class_file, Box::new(&script_handler), vec![]).unwrap();
-                let mut expected = script_handler.drain().iter().map(|b| format!("{b:?}")).collect::<Vec<String>>();
+                let mut expected = vec![];
+                status_service.collect_bonuses(&status, &mut expected, &dynamic_item, Some(&equipped_item));
+                let mut expected = expected.iter().map(|b| format!("{b:?}")).collect::<Vec<String>>();
                 let mut actual = bonuses
                     .iter()
-                    .filter(|b| b.condition().is_met(&equipped_item))
+                    .filter(|b| b.condition().is_met(Some(&equipped_item)))
                     .map(|b| format!("{:?}", b.bonus()))
                     .collect::<Vec<String>>();
                 expected.sort();

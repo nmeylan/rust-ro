@@ -35,6 +35,8 @@ pub mod skill;
 pub const VM_THREAD_CONSTANT_INDEX_NPC_ID: usize = 0;
 pub const VM_THREAD_CONSTANT_INDEX_CHAR_ID: usize = 1;
 pub const VM_THREAD_CONSTANT_INDEX_ACCOUNT_ID: usize = 2;
+pub const VM_THREAD_CONSTANT_INDEX_REFINE: usize = 3;
+pub const VM_THREAD_CONSTANT_INDEX_STATUS: usize = 4;
 
 #[derive(Clone, Eq, Hash, PartialEq, Debug)]
 pub struct GlobalVariableEntry {

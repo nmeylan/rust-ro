@@ -45,10 +45,11 @@ pub enum BonusCondition {
 }
 
 impl BonusCondition {
-    pub fn is_met(&self, equipped_item: &dyn Wearable) -> bool {
+    /// For a card, equipped_item is the item in which it is inserted. None when the bonus does not come from a single item
+    pub fn is_met(&self, equipped_item: Option<&dyn Wearable>) -> bool {
         match self {
             BonusCondition::Always => true,
-            BonusCondition::Refine { min, max } => (*min..=*max).contains(&equipped_item.refine()),
+            BonusCondition::Refine { min, max } => equipped_item.is_some_and(|item| (*min..=*max).contains(&item.refine())),
         }
     }
 }
@@ -316,12 +317,18 @@ pub enum StatusBonusState {
 mod tests {
     use crate::enums::EnumWithMaskValueU64;
     use crate::enums::bonus::BonusType;
-    use crate::status_bonus::{StatusBonus, StatusBonusFlag, StatusBonusSource, TemporaryStatusBonus, TemporaryStatusBonuses};
+    use crate::status_bonus::{BonusCondition, StatusBonus, StatusBonusFlag, StatusBonusSource, TemporaryStatusBonus, TemporaryStatusBonuses};
 
     #[test]
     fn size_of_status_bonus() {
         let bonus = StatusBonus::new(BonusType::Str(10));
         println!("{}", std::mem::size_of_val(&bonus));
+    }
+
+    #[test]
+    fn test_refine_condition_is_not_met_without_equipped_item() {
+        assert!(BonusCondition::Always.is_met(None));
+        assert!(!BonusCondition::Refine { min: 0, max: 10 }.is_met(None));
     }
 
     #[test]

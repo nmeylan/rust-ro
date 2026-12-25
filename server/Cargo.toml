@@ -33,7 +33,7 @@ async-trait = "0.1.74"
 testcontainers = {  version= "0.15.0" , optional = true }
 testcontainers-modules = { version = "0.2.1", features = ["postgres"], optional = true  }
 
-rathena_script_lang_interpreter = { git = "https://github.com/nmeylan/rathena-script-lang-interpreter", rev = "554834f"}
+rathena_script_lang_interpreter = { git = "https://github.com/nmeylan/rathena-script-lang-interpreter", rev = "a0fdf00"}
 
 configuration = { path = "../lib/configuration" }
 accessor = { path = "../lib/accessor" }
