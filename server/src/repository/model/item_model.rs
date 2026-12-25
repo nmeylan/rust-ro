@@ -1,13 +1,13 @@
 use base64::Engine;
 use base64::engine::general_purpose;
 use configuration::serde_helper::*;
-use models::enums::bonus::BonusType;
 use models::enums::class::EquipClassFlag;
 use models::enums::element::Element;
 use models::enums::item::{EquipmentLocation, ItemClass, ItemFlag, ItemTradeFlag, ItemType};
 use models::enums::weapon::{AmmoType, WeaponType};
 use models::enums::{EnumWithMaskValueU64, EnumWithStringValue};
 use models::item::{NormalInventoryItem, WearAmmo, WearGear, WearWeapon};
+use models::status_bonus::ConditionalBonus;
 use serde::{Deserialize, Serialize};
 use sqlx::error::BoxDynError;
 use sqlx::postgres::PgRow;
@@ -112,7 +112,7 @@ pub struct ItemModel {
     #[serde(skip_serializing_if = "Option::is_none")]
     pub script_compilation_hash: Option<u128>,
     #[serde(skip)]
-    pub bonuses: Vec<BonusType>,
+    pub bonuses: Vec<ConditionalBonus>,
     #[serde(skip)]
     pub item_bonuses_are_dynamic: bool,
 }

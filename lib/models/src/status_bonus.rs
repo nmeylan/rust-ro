@@ -8,6 +8,7 @@ use enum_macro::{WithMaskValueU64, WithStringValue};
 use crate::enums::bonus::BonusType;
 use crate::enums::skill_enums::SkillEnum;
 use crate::enums::{EnumWithMaskValueU64, EnumWithNumberValue, EnumWithStringValue};
+use crate::item::Wearable;
 
 #[derive(Default, Debug, Clone)]
 pub struct StatusBonuses(Vec<StatusBonus>);
@@ -35,6 +36,34 @@ impl From<StatusBonuses> for Vec<StatusBonus> {
 #[derive(GettersAll, Debug, Clone, Copy, Eq, PartialEq)]
 pub struct StatusBonus {
     bonus: BonusType,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BonusCondition {
+    Always,
+    Refine { min: u8, max: u8 },
+}
+
+impl BonusCondition {
+    pub fn is_met(&self, equipped_item: &dyn Wearable) -> bool {
+        match self {
+            BonusCondition::Always => true,
+            BonusCondition::Refine { min, max } => (*min..=*max).contains(&equipped_item.refine()),
+        }
+    }
+}
+
+/// Bonus which applies only when its condition is met
+#[derive(GettersAll, Debug, Clone, Copy)]
+pub struct ConditionalBonus {
+    bonus: BonusType,
+    condition: BonusCondition,
+}
+
+impl ConditionalBonus {
+    pub fn new(bonus: BonusType, condition: BonusCondition) -> Self {
+        Self { bonus, condition }
+    }
 }
 
 #[derive(GettersAll, Debug, Clone, Copy)]

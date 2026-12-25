@@ -65,37 +65,37 @@ impl StatusService {
             let item_model = self.configuration_service.get_item(equipment.item_id());
             if equipment.card0 > 0 {
                 let item_model = self.configuration_service.get_item(equipment.card0 as i32);
-                self.collect_bonuses(status, &mut bonuses, item_model);
+                self.collect_bonuses(status, &mut bonuses, item_model, equipment);
             }
             if equipment.card1 > 0 {
                 let item_model = self.configuration_service.get_item(equipment.card1 as i32);
-                self.collect_bonuses(status, &mut bonuses, item_model);
+                self.collect_bonuses(status, &mut bonuses, item_model, equipment);
             }
             if equipment.card2 > 0 {
                 let item_model = self.configuration_service.get_item(equipment.card2 as i32);
-                self.collect_bonuses(status, &mut bonuses, item_model);
+                self.collect_bonuses(status, &mut bonuses, item_model, equipment);
             }
             if equipment.card3 > 0 {
                 let item_model = self.configuration_service.get_item(equipment.card3 as i32);
-                self.collect_bonuses(status, &mut bonuses, item_model);
+                self.collect_bonuses(status, &mut bonuses, item_model, equipment);
             }
-            self.collect_bonuses(status, &mut bonuses, item_model);
+            self.collect_bonuses(status, &mut bonuses, item_model, equipment);
         }
         status.equipped_ammo().map(|ammo| {
             let item_model = self.configuration_service.get_item(ammo.item_id());
-            self.collect_bonuses(status, &mut bonuses, item_model);
+            self.collect_bonuses(status, &mut bonuses, item_model, &ammo);
         });
 
         for equipment in status.equipped_gears().iter() {
             let item_model = self.configuration_service.get_item(equipment.item_id());
             if equipment.card0 > 0 {
                 let item_model = self.configuration_service.get_item(equipment.card0 as i32);
-                self.collect_bonuses(status, &mut bonuses, item_model);
+                self.collect_bonuses(status, &mut bonuses, item_model, equipment);
             }
             if let Some(def) = item_model.defense {
                 snapshot.set_def(snapshot.def() + def)
             }
-            self.collect_bonuses(status, &mut bonuses, item_model);
+            self.collect_bonuses(status, &mut bonuses, item_model, equipment);
         }
 
         // TODO card and item combo
@@ -141,18 +141,29 @@ impl StatusService {
     }
 
     #[inline]
-    pub fn collect_bonuses(&self, status: &Status, mut bonuses: &mut Vec<BonusType>, item_model: &ItemModel) {
+    pub fn collect_bonuses(&self, status: &Status, mut bonuses: &mut Vec<BonusType>, item_model: &ItemModel, equipped_item: &dyn Wearable) {
         if item_model.item_bonuses_are_dynamic {
-            self.collect_dynamic_script(status, &mut bonuses, &item_model);
+            self.collect_dynamic_script(status, &mut bonuses, &item_model, equipped_item);
         } else {
-            item_model.bonuses.iter().for_each(|bonus| bonuses.push(*bonus))
+            item_model
+                .bonuses
+                .iter()
+                .filter(|conditional_bonus| conditional_bonus.condition().is_met(equipped_item))
+                .for_each(|conditional_bonus| bonuses.push(*conditional_bonus.bonus()))
         }
     }
 
     // #[metrics::elapsed]
     #[inline]
-    fn collect_dynamic_script(&self, status: &Status, bonuses: &mut &mut Vec<BonusType>, item_model: &&ItemModel) {
-        let dynamic_item_script_handler = DynamicItemScriptHandler::new(self.configuration_service, status, item_model.id as u32);
+    fn collect_dynamic_script(
+        &self,
+        status: &Status,
+        bonuses: &mut &mut Vec<BonusType>,
+        item_model: &&ItemModel,
+        equipped_item: &dyn Wearable,
+    ) {
+        let dynamic_item_script_handler =
+            DynamicItemScriptHandler::new(self.configuration_service, status, item_model.id as u32, equipped_item);
         if self.item_script_vm.contains_class(format!("itemscript{}", item_model.id).as_str()) {
             Vm::repl_on_registered_class(
                 self.item_script_vm.clone(),

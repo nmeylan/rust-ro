@@ -152,9 +152,12 @@ pub struct WearAmmoSnapshot {
     attack: u8,
 }
 
-pub trait Wearable {
+pub trait Wearable: Sync {
     fn location(&self) -> u64;
     fn item_id(&self) -> i32;
+    fn refine(&self) -> u8 {
+        0
+    }
 }
 
 impl Wearable for WearGear {
@@ -165,6 +168,10 @@ impl Wearable for WearGear {
     fn item_id(&self) -> i32 {
         self.item_id
     }
+
+    fn refine(&self) -> u8 {
+        self.refine
+    }
 }
 
 impl Wearable for WearWeapon {
@@ -174,6 +181,10 @@ impl Wearable for WearWeapon {
 
     fn item_id(&self) -> i32 {
         self.item_id
+    }
+
+    fn refine(&self) -> u8 {
+        self.refine
     }
 }
 

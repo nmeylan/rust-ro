@@ -1,5 +1,6 @@
 use models::enums::bonus::BonusType;
 use models::enums::skill_enums::SkillEnum;
+use models::item::Wearable;
 use models::status::Status;
 use rathena_script_lang_interpreter::lang::call_frame::CallFrame;
 use rathena_script_lang_interpreter::lang::compiler::CompilationDetail;
@@ -17,15 +18,22 @@ use crate::server::service::global_config_service::GlobalConfigService;
 pub struct DynamicItemScriptHandler<'character> {
     status: &'character Status,
     item_id: u32,
+    equipped_item: &'character dyn Wearable,
     configuration_service: &'static GlobalConfigService,
     bonus: BonusScriptHandler,
 }
 
 impl<'character> DynamicItemScriptHandler<'character> {
-    pub fn new(configuration_service: &'static GlobalConfigService, status: &'character Status, item_id: u32) -> Self {
+    pub fn new(
+        configuration_service: &'static GlobalConfigService,
+        status: &'character Status,
+        item_id: u32,
+        equipped_item: &'character dyn Wearable,
+    ) -> Self {
         Self {
             status,
             item_id,
+            equipped_item,
             configuration_service,
             bonus: BonusScriptHandler::new(),
         }
@@ -78,23 +86,7 @@ impl<'character> NativeMethodHandler for DynamicItemScriptHandler<'character> {
                 execution_thread.push_constant_on_stack(Value::new_number(0));
             }
         } else if native.name.eq("getrefine") {
-            let maybe_refinement = self
-                .status
-                .equipments
-                .iter()
-                .find(|e| e.item_id == self.item_id as i32)
-                .map(|e| e.refine);
-            let refinement = if let Some(refinement) = maybe_refinement {
-                refinement
-            } else {
-                self.status
-                    .weapons
-                    .iter()
-                    .find(|w| w.item_id == self.item_id as i32)
-                    .map(|e| e.refine)
-                    .unwrap_or_default()
-            };
-            execution_thread.push_constant_on_stack(Value::new_number(refinement as i32));
+            execution_thread.push_constant_on_stack(Value::new_number(self.equipped_item.refine() as i32));
         } else if native.name.eq("readparam") {
             if params[0].is_string() {
                 let value = match params[0].string_value().unwrap().as_str() {
