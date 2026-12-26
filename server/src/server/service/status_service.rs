@@ -9,9 +9,11 @@ use models::item::Wearable;
 use models::status::{Status, StatusSnapshot};
 use models::status_bonus::StatusBonus;
 use rathena_script_lang_interpreter::lang::compiler::Compiler;
+use rathena_script_lang_interpreter::lang::thread::ThreadConstant;
 use rathena_script_lang_interpreter::lang::vm::Vm;
 
 use crate::repository::model::item_model::ItemModel;
+use crate::server::script::{VM_THREAD_CONSTANT_INDEX_REFINE, VM_THREAD_CONSTANT_INDEX_STATUS};
 use crate::server::script::item_script_handler::DynamicItemScriptHandler;
 use crate::server::service::global_config_service::GlobalConfigService;
 
@@ -65,37 +67,37 @@ impl StatusService {
             let item_model = self.configuration_service.get_item(equipment.item_id());
             if equipment.card0 > 0 {
                 let item_model = self.configuration_service.get_item(equipment.card0 as i32);
-                self.collect_bonuses(status, &mut bonuses, item_model);
+                self.collect_bonuses(status, &mut bonuses, item_model, Some(equipment));
             }
             if equipment.card1 > 0 {
                 let item_model = self.configuration_service.get_item(equipment.card1 as i32);
-                self.collect_bonuses(status, &mut bonuses, item_model);
+                self.collect_bonuses(status, &mut bonuses, item_model, Some(equipment));
             }
             if equipment.card2 > 0 {
                 let item_model = self.configuration_service.get_item(equipment.card2 as i32);
-                self.collect_bonuses(status, &mut bonuses, item_model);
+                self.collect_bonuses(status, &mut bonuses, item_model, Some(equipment));
             }
             if equipment.card3 > 0 {
                 let item_model = self.configuration_service.get_item(equipment.card3 as i32);
-                self.collect_bonuses(status, &mut bonuses, item_model);
+                self.collect_bonuses(status, &mut bonuses, item_model, Some(equipment));
             }
-            self.collect_bonuses(status, &mut bonuses, item_model);
+            self.collect_bonuses(status, &mut bonuses, item_model, Some(equipment));
         }
         status.equipped_ammo().map(|ammo| {
             let item_model = self.configuration_service.get_item(ammo.item_id());
-            self.collect_bonuses(status, &mut bonuses, item_model);
+            self.collect_bonuses(status, &mut bonuses, item_model, Some(&ammo));
         });
 
         for equipment in status.equipped_gears().iter() {
             let item_model = self.configuration_service.get_item(equipment.item_id());
             if equipment.card0 > 0 {
                 let item_model = self.configuration_service.get_item(equipment.card0 as i32);
-                self.collect_bonuses(status, &mut bonuses, item_model);
+                self.collect_bonuses(status, &mut bonuses, item_model, Some(equipment));
             }
             if let Some(def) = item_model.defense {
                 snapshot.set_def(snapshot.def() + def)
             }
-            self.collect_bonuses(status, &mut bonuses, item_model);
+            self.collect_bonuses(status, &mut bonuses, item_model, Some(equipment));
         }
 
         // TODO card and item combo
@@ -141,36 +143,45 @@ impl StatusService {
     }
 
     #[inline]
-    pub fn collect_bonuses(&self, status: &Status, mut bonuses: &mut Vec<BonusType>, item_model: &ItemModel) {
+    pub fn collect_bonuses(&self, status: &Status, mut bonuses: &mut Vec<BonusType>, item_model: &ItemModel, equipped_item: Option<&dyn Wearable>) {
         if item_model.item_bonuses_are_dynamic {
-            self.collect_dynamic_script(status, &mut bonuses, &item_model);
+            self.collect_dynamic_script(status, &mut bonuses, &item_model, equipped_item);
         } else {
-            item_model.bonuses.iter().for_each(|bonus| bonuses.push(*bonus))
+            item_model
+                .bonuses
+                .iter()
+                .filter(|conditional_bonus| conditional_bonus.condition().is_met(equipped_item))
+                .for_each(|conditional_bonus| bonuses.push(*conditional_bonus.bonus()))
         }
     }
 
     // #[metrics::elapsed]
     #[inline]
-    fn collect_dynamic_script(&self, status: &Status, bonuses: &mut &mut Vec<BonusType>, item_model: &&ItemModel) {
-        let dynamic_item_script_handler = DynamicItemScriptHandler::new(self.configuration_service, status, item_model.id as u32);
-        if self.item_script_vm.contains_class(format!("itemscript{}", item_model.id).as_str()) {
-            Vm::repl_on_registered_class(
-                self.item_script_vm.clone(),
-                format!("itemscript{}", item_model.id).as_str(),
-                Box::new(&dynamic_item_script_handler),
-                vec![],
-            )
-            .map_err(|e| error!("Failed to execute item script for item {}, due to \n{}", item_model.id, e))
-            .unwrap();
-        } else if let Some(script_compilation) = &item_model.script_compilation {
+    fn collect_dynamic_script(
+        &self,
+        status: &Status,
+        bonuses: &mut &mut Vec<BonusType>,
+        item_model: &&ItemModel,
+        equipped_item: Option<&dyn Wearable>,
+    ) {
+        let class_name = format!("itemscript{}", item_model.id);
+        if !self.item_script_vm.contains_class(class_name.as_str()) {
+            let Some(script_compilation) = &item_model.script_compilation else {
+                return;
+            };
             let script = general_purpose::STANDARD.decode(script_compilation).unwrap();
             let maybe_class = Compiler::from_binary(&script).unwrap().pop();
             Vm::bootstrap_without_init(self.item_script_vm.clone(), vec![maybe_class.unwrap()]);
+        }
+        let mut thread_constants = vec![ThreadConstant::Number(0); VM_THREAD_CONSTANT_INDEX_STATUS + 1];
+        thread_constants[VM_THREAD_CONSTANT_INDEX_REFINE] = ThreadConstant::Number(equipped_item.map_or(0, |item| item.refine() as u32));
+        thread_constants[VM_THREAD_CONSTANT_INDEX_STATUS] = ThreadConstant::Reference(status);
+        DynamicItemScriptHandler::with_instance(|dynamic_item_script_handler| {
             Vm::repl_on_registered_class(
                 self.item_script_vm.clone(),
-                format!("itemscript{}", item_model.id).as_str(),
-                Box::new(&dynamic_item_script_handler),
-                vec![],
+                class_name.as_str(),
+                Box::new(dynamic_item_script_handler),
+                thread_constants,
             )
             .map_err(|e| {
                 error!(
@@ -179,8 +190,8 @@ impl StatusService {
                 )
             })
             .unwrap();
-        }
-        bonuses.extend(dynamic_item_script_handler.drain());
+            bonuses.extend(dynamic_item_script_handler.drain());
+        });
     }
 
     #[inline]

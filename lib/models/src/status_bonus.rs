@@ -8,6 +8,7 @@ use enum_macro::{WithMaskValueU64, WithStringValue};
 use crate::enums::bonus::BonusType;
 use crate::enums::skill_enums::SkillEnum;
 use crate::enums::{EnumWithMaskValueU64, EnumWithNumberValue, EnumWithStringValue};
+use crate::item::Wearable;
 
 #[derive(Default, Debug, Clone)]
 pub struct StatusBonuses(Vec<StatusBonus>);
@@ -35,6 +36,35 @@ impl From<StatusBonuses> for Vec<StatusBonus> {
 #[derive(GettersAll, Debug, Clone, Copy, Eq, PartialEq)]
 pub struct StatusBonus {
     bonus: BonusType,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum BonusCondition {
+    Always,
+    Refine { min: u8, max: u8 },
+}
+
+impl BonusCondition {
+    /// For a card, equipped_item is the item in which it is inserted. None when the bonus does not come from a single item
+    pub fn is_met(&self, equipped_item: Option<&dyn Wearable>) -> bool {
+        match self {
+            BonusCondition::Always => true,
+            BonusCondition::Refine { min, max } => equipped_item.is_some_and(|item| (*min..=*max).contains(&item.refine())),
+        }
+    }
+}
+
+/// Bonus which applies only when its condition is met
+#[derive(GettersAll, Debug, Clone, Copy)]
+pub struct ConditionalBonus {
+    bonus: BonusType,
+    condition: BonusCondition,
+}
+
+impl ConditionalBonus {
+    pub fn new(bonus: BonusType, condition: BonusCondition) -> Self {
+        Self { bonus, condition }
+    }
 }
 
 #[derive(GettersAll, Debug, Clone, Copy)]
@@ -287,12 +317,18 @@ pub enum StatusBonusState {
 mod tests {
     use crate::enums::EnumWithMaskValueU64;
     use crate::enums::bonus::BonusType;
-    use crate::status_bonus::{StatusBonus, StatusBonusFlag, StatusBonusSource, TemporaryStatusBonus, TemporaryStatusBonuses};
+    use crate::status_bonus::{BonusCondition, StatusBonus, StatusBonusFlag, StatusBonusSource, TemporaryStatusBonus, TemporaryStatusBonuses};
 
     #[test]
     fn size_of_status_bonus() {
         let bonus = StatusBonus::new(BonusType::Str(10));
         println!("{}", std::mem::size_of_val(&bonus));
+    }
+
+    #[test]
+    fn test_refine_condition_is_not_met_without_equipped_item() {
+        assert!(BonusCondition::Always.is_met(None));
+        assert!(!BonusCondition::Refine { min: 0, max: 10 }.is_met(None));
     }
 
     #[test]

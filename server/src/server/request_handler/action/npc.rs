@@ -5,6 +5,7 @@ use packets::packets::{
     PacketCzAckSelectDealtype, PacketCzChooseMenu, PacketCzContactnpc, PacketCzInputEditdlg, PacketCzInputEditdlgstr,
     PacketCzPcPurchaseItemlist, PacketCzPcSellItemlist,
 };
+use rathena_script_lang_interpreter::lang::thread::ThreadConstant;
 use rathena_script_lang_interpreter::lang::vm::Vm;
 use tokio::sync::mpsc;
 
@@ -43,9 +44,9 @@ pub fn handle_contact_npc(server: Arc<Server>, context: Request) {
                 .map_item_script(&map_item, &map_name, map_instance)
                 .expect("Expect to retrieve script from map instance");
             let mut thread_constants = vec![];
-            thread_constants.insert(VM_THREAD_CONSTANT_INDEX_NPC_ID, npc_id);
-            thread_constants.insert(VM_THREAD_CONSTANT_INDEX_CHAR_ID, session.char_id.unwrap());
-            thread_constants.insert(VM_THREAD_CONSTANT_INDEX_ACCOUNT_ID, session.account_id);
+            thread_constants.insert(VM_THREAD_CONSTANT_INDEX_NPC_ID, ThreadConstant::Number(npc_id));
+            thread_constants.insert(VM_THREAD_CONSTANT_INDEX_CHAR_ID, ThreadConstant::Number(session.char_id.unwrap()));
+            thread_constants.insert(VM_THREAD_CONSTANT_INDEX_ACCOUNT_ID, ThreadConstant::Number(session.account_id));
             Vm::run_main_function(
                 server.script_service().vm.clone(),
                 script.class_reference,

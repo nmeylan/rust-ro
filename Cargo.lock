@@ -2439,7 +2439,7 @@ dependencies = [
 [[package]]
 name = "rathena_script_lang_interpreter"
 version = "0.1.0"
-source = "git+https://github.com/nmeylan/rathena-script-lang-interpreter?rev=554834f#554834fa580726778b59145b62e65e7e6eb62e7e"
+source = "git+https://github.com/nmeylan/rathena-script-lang-interpreter?rev=a0fdf00#a0fdf00a79a7ba4dc606651730071bf3cec3bf65"
 dependencies = [
  "antlr-rust",
  "bitcode",

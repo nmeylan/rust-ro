@@ -10,25 +10,23 @@ use rathena_script_lang_interpreter::lang::vm::NativeMethodHandler;
 
 use crate::server::script::bonus::BonusScriptHandler;
 use crate::server::script::constant::load_constant;
-use crate::server::script::{PlayerScriptHandler, VM_THREAD_CONSTANT_INDEX_CHAR_ID};
-use crate::server::service::global_config_service::GlobalConfigService;
+use crate::server::script::{PlayerScriptHandler, VM_THREAD_CONSTANT_INDEX_CHAR_ID, VM_THREAD_CONSTANT_INDEX_REFINE, VM_THREAD_CONSTANT_INDEX_STATUS};
 
-#[allow(dead_code)]
-pub struct DynamicItemScriptHandler<'character> {
-    status: &'character Status,
-    item_id: u32,
-    configuration_service: &'static GlobalConfigService,
+thread_local! {
+    static INSTANCE: DynamicItemScriptHandler = DynamicItemScriptHandler {
+        bonus: BonusScriptHandler::new(),
+    };
+}
+
+/// Does not hold any data about the character nor the item, they are given as thread constants for each script execution
+pub struct DynamicItemScriptHandler {
     bonus: BonusScriptHandler,
 }
 
-impl<'character> DynamicItemScriptHandler<'character> {
-    pub fn new(configuration_service: &'static GlobalConfigService, status: &'character Status, item_id: u32) -> Self {
-        Self {
-            status,
-            item_id,
-            configuration_service,
-            bonus: BonusScriptHandler::new(),
-        }
+impl DynamicItemScriptHandler {
+    /// One instance per thread, because the handler collects the bonuses of the script being executed
+    pub fn with_instance<R>(f: impl FnOnce(&DynamicItemScriptHandler) -> R) -> R {
+        INSTANCE.with(f)
     }
 
     pub fn drain(&self) -> Vec<BonusType> {
@@ -37,7 +35,7 @@ impl<'character> DynamicItemScriptHandler<'character> {
     }
 }
 
-impl<'character> NativeMethodHandler for DynamicItemScriptHandler<'character> {
+impl NativeMethodHandler for DynamicItemScriptHandler {
     fn handle(
         &self,
         native: &Native,
@@ -45,8 +43,13 @@ impl<'character> NativeMethodHandler for DynamicItemScriptHandler<'character> {
         execution_thread: &Thread,
         _call_frame: &CallFrame,
         _source_line: &CompilationDetail,
-        _class_name: String,
+        class_name: String,
     ) {
+        let status = || {
+            execution_thread
+                .get_constant_reference::<Status>(VM_THREAD_CONSTANT_INDEX_STATUS)
+                .expect("Item script should be executed with a character status")
+        };
         if native.name.eq("skill") {
             let skill_name = params[0].string_value().unwrap();
             let skill = SkillEnum::from_name(skill_name.as_str());
@@ -65,7 +68,7 @@ impl<'character> NativeMethodHandler for DynamicItemScriptHandler<'character> {
             self.bonus.handle_bonus5(params);
         } else if native.name.eq("isequipped") {
             let mut match_count = 0;
-            let equipments = self.status.all_equipped_items();
+            let equipments = status().all_equipped_items();
             for param in params.iter() {
                 equipments
                     .iter()
@@ -78,40 +81,24 @@ impl<'character> NativeMethodHandler for DynamicItemScriptHandler<'character> {
                 execution_thread.push_constant_on_stack(Value::new_number(0));
             }
         } else if native.name.eq("getrefine") {
-            let maybe_refinement = self
-                .status
-                .equipments
-                .iter()
-                .find(|e| e.item_id == self.item_id as i32)
-                .map(|e| e.refine);
-            let refinement = if let Some(refinement) = maybe_refinement {
-                refinement
-            } else {
-                self.status
-                    .weapons
-                    .iter()
-                    .find(|w| w.item_id == self.item_id as i32)
-                    .map(|e| e.refine)
-                    .unwrap_or_default()
-            };
-            execution_thread.push_constant_on_stack(Value::new_number(refinement as i32));
+            execution_thread.push_constant_on_stack(Value::new_number(execution_thread.get_constant(VM_THREAD_CONSTANT_INDEX_REFINE) as i32));
         } else if native.name.eq("readparam") {
             if params[0].is_string() {
                 let value = match params[0].string_value().unwrap().as_str() {
-                    "bAgi" | "bagi" => Value::new_number(self.status.agi as i32),
-                    "bVit" | "bvit" => Value::new_number(self.status.vit as i32),
-                    "bStr" | "bstr" => Value::new_number(self.status.str as i32),
-                    "bDex" | "bdex" => Value::new_number(self.status.dex as i32),
-                    "bInt" | "bint" => Value::new_number(self.status.int as i32),
-                    "bLuk" | "bluk" => Value::new_number(self.status.luk as i32),
+                    "bAgi" | "bagi" => Value::new_number(status().agi as i32),
+                    "bVit" | "bvit" => Value::new_number(status().vit as i32),
+                    "bStr" | "bstr" => Value::new_number(status().str as i32),
+                    "bDex" | "bdex" => Value::new_number(status().dex as i32),
+                    "bInt" | "bint" => Value::new_number(status().int as i32),
+                    "bLuk" | "bluk" => Value::new_number(status().luk as i32),
                     _ => Value::new_number(0),
                 };
                 execution_thread.push_constant_on_stack(value);
             } else {
                 panic!(
-                    "Can't readparam for value {}, failed to execute script for item {}",
+                    "Can't readparam for value {}, failed to execute {}",
                     params[0].number_value().unwrap(),
-                    self.item_id
+                    class_name
                 );
             }
         } else if native.name.eq("getskilllv") {
@@ -120,8 +107,7 @@ impl<'character> NativeMethodHandler for DynamicItemScriptHandler<'character> {
             } else {
                 SkillEnum::from_id(params[0].number_value().unwrap() as u32)
             };
-            let skill_level = self
-                .status
+            let skill_level = status()
                 .known_skills
                 .iter()
                 .find(|know_skill| matches!(know_skill.value, _skill))
@@ -136,14 +122,14 @@ impl<'character> NativeMethodHandler for DynamicItemScriptHandler<'character> {
                     return;
                 }
                 let _char_id = execution_thread.get_constant(VM_THREAD_CONSTANT_INDEX_CHAR_ID);
-                if let Some(value) = PlayerScriptHandler::load_special_char_variable(self.status, variable_name) {
+                if let Some(value) = PlayerScriptHandler::load_special_char_variable(status(), variable_name) {
                     execution_thread.push_constant_on_stack(value);
                     return;
                 }
             }
             panic!(
-                "Can't load global {} with name {}, failed to execute script for item {}",
-                variable_scope, variable_name, self.item_id
+                "Can't load global {} with name {}, failed to execute {}",
+                variable_scope, variable_name, class_name
             );
         } else if native.name.eq("loadconstant") || native.name.eq("getglobalvariable") {
             let constant_name = params[0].string_value().unwrap();
@@ -152,8 +138,8 @@ impl<'character> NativeMethodHandler for DynamicItemScriptHandler<'character> {
             }
         } else {
             panic!(
-                "Function {} is not implemented, failed to execute script for item {}",
-                native.name, self.item_id
+                "Function {} is not implemented, failed to execute {}",
+                native.name, class_name
             );
         }
     }

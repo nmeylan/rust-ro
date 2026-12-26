@@ -624,18 +624,120 @@ mod tests {
         stats_tests(fixture_file, result_file_path, "Stats for each job level", Some(id), false);
     }
 
-    #[test]
-    #[ignore = "not yet implemented"]
-    fn test_status_increase_base_on_high_upgrade_cards() {
-        // apocalypse Card
-        // dimik Card
+    struct RefinedCardScenarii<'a> {
+        card: &'a str,
+        equipment: &'a str,
+        refine: u8,
+        expected_bonuses: Vec<BonusType>,
+    }
+
+    fn assert_refined_card_bonuses(scenario: Vec<RefinedCardScenarii>) {
+        let context = before_each();
+        for scenarii in scenario {
+            // Given
+            let mut character = create_character();
+            equip_item_with_cards_and_refinement(
+                &mut character,
+                GlobalConfigService::instance().get_item_by_name(scenarii.equipment),
+                vec![GlobalConfigService::instance().get_item_id_from_name(scenarii.card) as i16],
+                scenarii.refine,
+            );
+            // When
+            let status_snapshot = status_snapshot!(context, character);
+            // Then
+            let bonuses = status_snapshot.bonuses().iter().map(|b| *b.bonus()).collect::<Vec<BonusType>>();
+            // BonusType equality ignores the bonus value
+            assert_eq!(
+                format!("{bonuses:?}"),
+                format!("{:?}", scenarii.expected_bonuses),
+                "Unexpected bonuses for {} in {} +{}",
+                scenarii.card, scenarii.equipment, scenarii.refine
+            );
+        }
     }
 
     #[test]
-    #[ignore = "not yet implemented"]
+    fn test_status_increase_base_on_high_upgrade_cards() {
+        assert_refined_card_bonuses(vec![
+            RefinedCardScenarii {
+                card: "Apocalips_Card",
+                equipment: "Coat_",
+                refine: 0,
+                expected_bonuses: vec![BonusType::Vit(2)],
+            },
+            RefinedCardScenarii {
+                card: "Apocalips_Card",
+                equipment: "Coat_",
+                refine: 8,
+                expected_bonuses: vec![BonusType::Vit(2)],
+            },
+            RefinedCardScenarii {
+                card: "Apocalips_Card",
+                equipment: "Coat_",
+                refine: 9,
+                expected_bonuses: vec![BonusType::Vit(2), BonusType::Maxhp(800)],
+            },
+            RefinedCardScenarii {
+                card: "Dimik_Card",
+                equipment: "Coat_",
+                refine: 0,
+                expected_bonuses: vec![BonusType::Vit(-5)],
+            },
+            RefinedCardScenarii {
+                card: "Dimik_Card",
+                equipment: "Coat_",
+                refine: 6,
+                expected_bonuses: vec![BonusType::Vit(1)],
+            },
+            RefinedCardScenarii {
+                card: "Dimik_Card",
+                equipment: "Coat_",
+                refine: 10,
+                expected_bonuses: vec![BonusType::Vit(5)],
+            },
+        ]);
+    }
+
+    #[test]
     fn test_status_increase_base_on_low_upgrade_cards() {
-        // gold acidus Card
-        // gibbet
+        assert_refined_card_bonuses(vec![
+            RefinedCardScenarii {
+                card: "Acidus_Card",
+                equipment: "Shoes_",
+                refine: 0,
+                expected_bonuses: vec![BonusType::MaxhpPercentage(8), BonusType::MaxspPercentage(8), BonusType::NaturalHpRecoveryPercentage(5), BonusType::NaturalSpRecoveryPercentage(5)],
+            },
+            RefinedCardScenarii {
+                card: "Acidus_Card",
+                equipment: "Shoes_",
+                refine: 4,
+                expected_bonuses: vec![BonusType::MaxhpPercentage(8), BonusType::MaxspPercentage(8), BonusType::NaturalHpRecoveryPercentage(5), BonusType::NaturalSpRecoveryPercentage(5)],
+            },
+            RefinedCardScenarii {
+                card: "Acidus_Card",
+                equipment: "Shoes_",
+                refine: 5,
+                expected_bonuses: vec![BonusType::MaxhpPercentage(4), BonusType::MaxspPercentage(4)],
+            },
+            RefinedCardScenarii {
+                card: "Gibbet_Card",
+                equipment: "Helm_",
+                refine: 0,
+                expected_bonuses: vec![BonusType::Mdef(5)],
+            },
+            RefinedCardScenarii {
+                card: "Gibbet_Card",
+                equipment: "Helm_",
+                refine: 5,
+                expected_bonuses: vec![BonusType::Mdef(5)],
+            },
+            RefinedCardScenarii {
+                card: "Gibbet_Card",
+                equipment: "Helm_",
+                refine: 6,
+                expected_bonuses: vec![],
+            },
+        ]);
     }
 
     #[test]
@@ -699,9 +801,24 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "not yet implemented"]
     fn test_status_stat_increase_base_on_another_stat_cards() {
-        // venatu Card
+        // Given
+        let context = before_each();
+        for (agi, expected_bonus_luk) in [(1, 0), (17, 0), (18, 1), (35, 1), (36, 2), (99, 5)] {
+            let mut character = create_character();
+            character.status.agi = agi;
+            equip_item_from_name_with_cards(&mut character, "Coat_", vec![
+                GlobalConfigService::instance().get_item_id_from_name("Venatu_Card") as i16,
+            ]);
+            // When
+            let status_snapshot = status_snapshot!(context, character);
+            // Then
+            assert_eq!(
+                status_snapshot.bonus_luk(),
+                expected_bonus_luk,
+                "Unexpected luk bonus for Venatu_Card with {agi} agi"
+            );
+        }
     }
 
     #[test]
@@ -821,7 +938,7 @@ mod tests {
                 if weapon.card0() > 0 {
                     let card = GlobalConfigService::instance().get_item(weapon.card0() as i32);
                     let mut bonuses = vec![];
-                    context.status_service.collect_bonuses(&result.status, &mut bonuses, item);
+                    context.status_service.collect_bonuses(&result.status, &mut bonuses, item, Some(*weapon));
                     bonuses_desc.push(format!(
                         "{}<ul>{}</ul>",
                         item.name_aegis.clone(),
@@ -835,7 +952,7 @@ mod tests {
                             .join("")
                     ));
                     let mut bonuses = vec![];
-                    context.status_service.collect_bonuses(&result.status, &mut bonuses, card);
+                    context.status_service.collect_bonuses(&result.status, &mut bonuses, card, Some(*weapon));
                     bonuses_desc.push(format!(
                         "{}<ul>{}</ul>",
                         card.name_aegis.clone(),
@@ -850,7 +967,7 @@ mod tests {
                     ));
                 } else {
                     let mut bonuses = vec![];
-                    context.status_service.collect_bonuses(&result.status, &mut bonuses, item);
+                    context.status_service.collect_bonuses(&result.status, &mut bonuses, item, Some(*weapon));
                     bonuses_desc.push(format!(
                         "{}<ul>{}</ul>",
                         item.name_aegis.clone(),
@@ -872,7 +989,7 @@ mod tests {
                 if equipment.card0() > 0 {
                     let card = GlobalConfigService::instance().get_item(equipment.card0() as i32);
                     let mut bonuses = vec![];
-                    context.status_service.collect_bonuses(&result.status, &mut bonuses, item);
+                    context.status_service.collect_bonuses(&result.status, &mut bonuses, item, Some(*equipment));
                     bonuses_desc.push(format!(
                         "{}<ul>{}</ul>",
                         item.name_aegis.clone(),
@@ -886,7 +1003,7 @@ mod tests {
                             .join("")
                     ));
                     let mut bonuses = vec![];
-                    context.status_service.collect_bonuses(&result.status, &mut bonuses, card);
+                    context.status_service.collect_bonuses(&result.status, &mut bonuses, card, Some(*equipment));
                     bonuses_desc.push(format!(
                         "{}<ul>{}</ul>",
                         card.name_aegis.clone(),
@@ -901,7 +1018,7 @@ mod tests {
                     ));
                 } else {
                     let mut bonuses = vec![];
-                    context.status_service.collect_bonuses(&result.status, &mut bonuses, item);
+                    context.status_service.collect_bonuses(&result.status, &mut bonuses, item, Some(*equipment));
                     bonuses_desc.push(format!(
                         "{}<ul>{}</ul>",
                         item.name_aegis.clone(),

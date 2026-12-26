@@ -1,4 +1,5 @@
 use std::sync::RwLock;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use models::enums::EnumWithNumberValue;
 use models::enums::bonus::BonusType;
@@ -604,6 +605,62 @@ impl BonusScriptHandler {
             "bautospellonskill" => {}
             "bautospellwhenhit" => {}
             _ => {}
+        }
+    }
+}
+
+/// Run a script with simulated inputs (only refine for now), and track if the script reads character data
+pub struct SimulatedBonusScriptHandler {
+    refine: u8,
+    bonus: BonusScriptHandler,
+    need_runtime_data: AtomicBool,
+}
+
+impl SimulatedBonusScriptHandler {
+    const SUPPORTED_NATIVES: [&'static str; 8] = [
+        "getrefine", "loadconstant", "bonus", "bonus2", "bonus3", "bonus4", "bonus5", "skill",
+    ];
+
+    pub fn is_supported(native: &Native) -> bool {
+        Self::SUPPORTED_NATIVES.contains(&native.name.as_str())
+    }
+
+    pub fn new(refine: u8) -> Self {
+        Self {
+            refine,
+            bonus: BonusScriptHandler::new(),
+            need_runtime_data: AtomicBool::new(false),
+        }
+    }
+
+    pub fn drain(&self) -> Vec<BonusType> {
+        self.bonus.drain()
+    }
+
+    pub fn need_runtime_data(&self) -> bool {
+        self.need_runtime_data.load(Ordering::Relaxed)
+    }
+}
+
+impl NativeMethodHandler for SimulatedBonusScriptHandler {
+    fn handle(
+        &self,
+        native: &Native,
+        params: Vec<Value>,
+        execution_thread: &Thread,
+        call_frame: &CallFrame,
+        source_line: &CompilationDetail,
+        class_name: String,
+    ) {
+        if native.name.eq("getrefine") {
+            execution_thread.push_constant_on_stack(Value::new_number(self.refine as i32));
+        } else if native.name.eq("getglobalvariable") && load_constant(params[0].string_value().unwrap()).is_none() {
+            self.need_runtime_data.store(true, Ordering::Relaxed);
+            // The script continues after this call and expects a value
+            execution_thread.push_constant_on_stack(Value::new_number(1));
+        } else {
+            self.bonus
+                .handle(native, params, execution_thread, call_frame, source_line, class_name);
         }
     }
 }
